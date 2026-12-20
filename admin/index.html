@@ -17,6 +17,7 @@
   --accent:#b8873b;--err:#c0392b;--errs:#fbecea;--warn:#a86a12;--warns:#fbf1df;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);
   font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-size:14px}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -208,6 +209,74 @@ tbody tr:hover{background:#f7faf9}
 .hint-s{font-size:12px;color:var(--sub);margin:8px 0 0}
 .chkl{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;user-select:none}
 .chkl input{accent-color:var(--brand);width:16px;height:16px}
+
+/* member cards (mobile) */
+.mlist{display:none}
+.mcard{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef1ef;background:#fff;padding:13px 14px;cursor:pointer;font:inherit}
+.mcard:active{background:#f7faf9}
+.mc-top{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.mc-top b{font-size:15.5px}
+.mc-top .pill{margin-left:auto}
+.mc-line{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 10px}
+.mc-opts{margin-top:7px}
+.mc-opts .opts{flex-wrap:wrap}
+.t-short{display:none}
+.pv-fab,.dz-mbar{display:none}
+
+@media(max-width:720px){
+  input.in,select.in,textarea.in{font-size:16px}
+  .top-in{padding:8px 12px;gap:6px}
+  .logo{min-width:0;flex:1}
+  .logo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}
+  .top .who{gap:6px}
+  .top .who .btn{padding:6px 9px}
+  .t-full{display:none}.t-short{display:inline}
+  .tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:0 12px 2px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;padding:8px 13px}
+  main{padding:12px 12px 90px}
+  .stats{gap:8px;margin-bottom:12px}
+  .stat{padding:12px}
+  .stat b{font-size:20px}
+  .toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+  .toolbar .search{grid-column:1/-1}
+  .toolbar .sp{display:none}
+  .toolbar .in,.toolbar .btn{width:100%;min-width:0;justify-content:center}
+  .tbl-wrap{display:none}
+  .mlist{display:block}
+  .vhead{align-items:flex-start}
+  .vhead .btn{flex:0 0 auto}
+  .vgrid{grid-template-columns:1fr}
+  .dhead{padding:12px 14px}
+  .dbody{padding:12px}
+  .dfoot{padding:10px 12px;gap:6px}
+  .dfoot .btn{flex:1 1 auto;justify-content:center}
+  .dfoot span[style*="flex:1"]{display:none}
+  .memo{flex-direction:column}
+  #dDoc .doc{padding:22px 16px}
+  #dDoc .doc h1{font-size:18px}
+  #dDoc .d-stamp{top:12px;right:10px;font-size:12px;padding:4px 8px}
+  #dDoc .d-sign .who{flex-wrap:wrap;justify-content:center}
+  #dDoc .d-sign img{max-width:100%;height:60px}
+  .ed-body{padding:12px}
+  .share{padding:14px;justify-content:center}
+
+  /* design tab: preview as overlay, actions as bottom bar */
+  #tab-design .vhead > div:last-child{display:none!important}
+  .toolbar #xlsx{grid-column:1/-1}
+  #dDoc table.d-info th{white-space:nowrap;width:auto;padding:7px 8px}
+  #dDoc table.d-info td{padding:7px 8px}
+  .dz-prev{display:none!important}
+  .dz-prev.open{display:flex!important;position:fixed;inset:0;z-index:60;background:rgba(20,30,29,.6);padding:12px;justify-content:flex-start}
+  .dz-prev.open .phone{width:100%;max-width:420px;height:calc(100% - 60px);border-width:6px;border-radius:22px}
+  .dz-prev .pv-close{display:inline-flex}
+  .dz-mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.06)}
+  .dz-mbar .btn{flex:1;justify-content:center;height:44px;font-size:14.5px}
+  .dz-mbar .st{position:absolute;left:12px;top:-22px;font-size:11.5px;color:var(--warn);font-weight:600;background:#fff;padding:1px 8px;border-radius:99px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .dz-mbar .st:empty{display:none}
+}
+.pv-close{display:none;margin-left:auto}
 </style>
 </head>
 <body>
@@ -234,8 +303,8 @@ tbody tr:hover{background:#f7faf9}
       <button class="tab" data-tab="terms">약관 버전</button>
       <button class="tab" data-tab="design">디자인</button>
     </nav>
-    <div class="who"><button class="btn sm" id="shareBtn">참가자 링크 · QR</button>
-      <span class="em" id="whoEmail"></span><button class="btn sm" id="pwBtn">비밀번호 변경</button><button class="btn sm" id="logout">로그아웃</button></div>
+    <div class="who"><button class="btn sm" id="shareBtn"><span class="t-full">참가자 링크 · QR</span><span class="t-short">QR</span></button>
+      <span class="em" id="whoEmail"></span><button class="btn sm" id="pwBtn"><span class="t-full">비밀번호 변경</span><span class="t-short">비번</span></button><button class="btn sm" id="logout"><span class="t-full">로그아웃</span><span class="t-short">나가기</span></button></div>
   </div></header>
 
   <main>
@@ -263,6 +332,7 @@ tbody tr:hover{background:#f7faf9}
             <tbody id="tbody"></tbody>
           </table>
         </div>
+        <div class="mlist" id="mlist"></div>
         <div class="empty" id="empty" hidden>조건에 맞는 동의서가 없습니다.</div>
       </div>
     </div>
@@ -342,9 +412,16 @@ tbody tr:hover{background:#f7faf9}
           <div class="pv-tools">
             <div class="seg" id="pvView"><button data-v="form" class="on">동의서 화면</button><button data-v="done">완료 화면</button></div>
             <div class="seg" id="pvSize"><button data-s="mobile" class="on">모바일</button><button data-s="desktop">PC</button></div>
+            <button type="button" class="btn sm pv-close" id="pvClose">닫기 ✕</button>
           </div>
           <div class="phone"><iframe id="pv" title="동의서 미리보기"></iframe></div>
         </div>
+      </div>
+      <div class="dz-mbar" id="dzMbar">
+        <span class="st" id="dzStateM"></span>
+        <button type="button" class="btn" id="dzResetM">기본값</button>
+        <button type="button" class="btn" id="dzPreviewM">미리보기</button>
+        <button type="button" class="btn pri" id="dzSaveM">저장</button>
       </div>
     </div>
   </main>
@@ -427,7 +504,7 @@ const ORG_NAME          = '태극숨명상';
 // 참가자 페이지 주소 (기본: 관리자 페이지의 상위 폴더 → /admin/ 의 부모)
 const USER_PAGE_URL     = new URL('../', location.href).href;
 
-const BUILD = '2026.12.20-c';
+const BUILD = '2026.12.20-d';
 // 탭 간 인증 잠금(lock) 때문에 로그인이 멈추는 문제를 피하기 위해 잠금을 쓰지 않음
 const sb  = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession:true, autoRefreshToken:true, lock: async (_name, _timeout, fn) => await fn() }
@@ -489,7 +566,7 @@ async function boot(){
 }
 function showLogin(){ $('#app').hidden = true; $('#login').hidden = false; }
 async function enter(session){
-  $('#login').hidden = true; $('#app').hidden = false;
+  $('#login').hidden = true; $('#app').hidden = false; window.scrollTo(0, 0);
   $('#whoEmail').textContent = session.user?.email || '';
   try{ await loadAll(); }catch(ex){ toast('데이터를 불러오지 못했습니다: ' + (ex?.message || ex)); }
 }
@@ -660,7 +737,16 @@ function renderTable(){
       <td>${fmtDT(m.signed_at)}</td>
       <td>${m.status==='active' ? '<span class="pill ok">동의 유지</span>' : `<span class="pill wd" title="${esc(m.withdraw_reason||'')}">철회</span>`}</td>
     </tr>`).join('');
+  $('#mlist').innerHTML = VIEW.map(m => `
+    <button type="button" class="mcard" data-id="${m.id}">
+      <div class="mc-top"><b>${esc(m.name)}</b><span class="pill ver">${esc(m.terms_version)}</span>
+        ${m.status==='active' ? '<span class="pill ok">동의 유지</span>' : '<span class="pill wd">철회</span>'}</div>
+      <div class="mc-line"><span>${esc(m.phone)}</span><span>${esc(m.birth || '')}</span></div>
+      <div class="mc-line"><span class="mono">${shortId(m.id)}</span><span>${fmtDT(m.signed_at)}</span></div>
+      <div class="mc-opts">${optChips(m)}</div>
+    </button>`).join('');
 }
+$('#mlist').addEventListener('click', e => { const c = e.target.closest('.mcard'); if (c) openDetail(c.dataset.id); });
 
 ['q','fStatus','fVer','fFrom','fTo'].forEach(id => $('#'+id).addEventListener('input', applyFilter));
 $('#fReset').addEventListener('click', () => { ['q','fStatus','fVer','fFrom','fTo'].forEach(id => $('#'+id).value = ''); applyFilter(); });
@@ -958,7 +1044,7 @@ $$('.tab').forEach(t => t.addEventListener('click', () => {
 document.addEventListener('click', e => {
   if (e.target.matches('[data-close]') || e.target.classList.contains('mask')) e.target.closest('.mask').hidden = true;
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.mask').forEach(m => m.hidden = true); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ $$('.mask').forEach(m => m.hidden = true); $('.dz-prev').classList.remove('open'); } });
 
 /* ===== 디자인 (참가자 페이지와 같은 규칙) ===== */
 const FONTS = {
@@ -1055,6 +1141,7 @@ function fillDesign(){
 function dzRefresh(){
   $$('#dzForm [data-out]').forEach(o => o.textContent = getK(THEME, o.dataset.out) + 'px');
   $('#dzState').textContent = isDirty() ? '● 저장되지 않은 변경' : '';
+  $('#dzStateM').textContent = $('#dzState').textContent;
   const c = THEME.colors, w = [];
   if (contrast(c.ink, c.card) < 4.5)     w.push('본문 글자와 카드 배경');
   if (contrast(c.heroText, c.hero1) < 3 || contrast(c.heroText, c.hero2) < 3) w.push('상단 글자와 상단 배경');
@@ -1129,6 +1216,11 @@ $('#dzSave').addEventListener('click', async () => {
   toast('저장했습니다. 참가자 화면에 바로 적용됩니다.');
 });
 window.addEventListener('beforeunload', e => { if (designLoaded && isDirty()){ e.preventDefault(); e.returnValue = ''; } });
+
+$('#dzSaveM').addEventListener('click', () => $('#dzSave').click());
+$('#dzResetM').addEventListener('click', () => $('#dzReset').click());
+$('#dzPreviewM').addEventListener('click', () => { openDesign(); $('.dz-prev').classList.add('open'); });
+$('#pvClose').addEventListener('click', () => $('.dz-prev').classList.remove('open'));
 
 buildDesignUI(); fillDesign();
 
