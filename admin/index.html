@@ -152,6 +152,48 @@ tbody tr:hover{background:#f7faf9}
 .share #qr{padding:10px;background:#fff;border:1px solid var(--line);border-radius:12px}
 .share .url{flex:1;min-width:220px}
 .share .url input{width:100%;margin:8px 0}
+
+/* design */
+.dz{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:18px;align-items:start}
+.dz.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+@media(max-width:980px){.dz,.dz.wide{grid-template-columns:1fr}}
+.dz-form{display:flex;flex-direction:column;gap:12px;min-width:0}
+.grp{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.grp h3{margin:0 0 12px;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.grp h3 small{font-weight:400;color:var(--sub);font-size:12px}
+.frow{display:grid;grid-template-columns:124px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
+.frow:last-child{margin-bottom:0}
+@media(max-width:600px){.frow{grid-template-columns:1fr;gap:4px}}
+.frow > label{font-size:12.5px;color:var(--sub);font-weight:600}
+.frow .in{width:100%}
+.frow textarea.in{min-height:58px;resize:vertical}
+.crow{display:flex;gap:8px;align-items:center}
+.crow input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff;cursor:pointer;flex:0 0 auto}
+.crow .hex{width:104px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:7px 12px;cursor:pointer;font-size:13px;color:var(--sub)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--soft);color:var(--brand);font-weight:700}
+.rng{display:flex;gap:10px;align-items:center}
+.rng input{flex:1;accent-color:var(--brand)}
+.rng output{width:46px;text-align:right;font-variant-numeric:tabular-nums;color:var(--sub);font-size:12.5px}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.preset{border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px;cursor:pointer;text-align:left;font-size:12.5px;transition:.15s}
+.preset:hover{border-color:var(--brand-l);transform:translateY(-1px)}
+.preset .sw{height:36px;border-radius:8px;margin-bottom:6px;position:relative;overflow:hidden}
+.preset .sw i{position:absolute;right:6px;bottom:6px;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.preset .sw b{position:absolute;left:0;right:0;bottom:0;height:12px}
+.dz-prev{position:sticky;top:76px;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.pv-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.phone{width:390px;max-width:100%;height:740px;border:10px solid #1d2a2b;border-radius:36px;overflow:hidden;background:#fff;box-shadow:0 20px 40px rgba(0,0,0,.15)}
+.dz.wide .phone{width:100%;border-width:6px;border-radius:14px}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+@media(max-width:980px){.dz-prev{position:static}.phone{height:620px}}
+.warn{background:var(--warns);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:12.5px;margin-top:10px}
+.dz-state{font-size:12.5px;color:var(--warn);font-weight:600}
+.hint-s{font-size:12px;color:var(--sub);margin:8px 0 0}
+.chkl{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;user-select:none}
+.chkl input{accent-color:var(--brand);width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -175,6 +217,7 @@ tbody tr:hover{background:#f7faf9}
     <nav class="tabs">
       <button class="tab on" data-tab="members">회원 명부</button>
       <button class="tab" data-tab="terms">약관 버전</button>
+      <button class="tab" data-tab="design">디자인</button>
     </nav>
     <div class="who"><button class="btn sm" id="shareBtn">참가자 링크 · QR</button>
       <span class="em" id="whoEmail"></span><button class="btn sm" id="logout">로그아웃</button></div>
@@ -217,6 +260,77 @@ tbody tr:hover{background:#f7faf9}
         <button class="btn pri" id="newVer">+ 새 버전 만들기</button>
       </div>
       <div class="vgrid" id="vgrid"></div>
+    </div>
+
+    <!-- 디자인 -->
+    <div id="tab-design" hidden>
+      <div class="vhead">
+        <div><h2>동의서 디자인</h2>
+          <p>색상·글꼴·정렬·문구를 바꾸면 오른쪽 미리보기에 바로 보입니다. <b>저장</b>을 눌러야 참가자 화면에 적용됩니다.</p></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="dz-state" id="dzState"></span>
+          <button class="btn" id="dzReset">기본값으로</button>
+          <button class="btn pri" id="dzSave">저장</button>
+        </div>
+      </div>
+      <div class="dz" id="dz">
+        <div class="dz-form" id="dzForm">
+          <div class="warn" id="dzNoTable" hidden style="margin:0">디자인 저장용 테이블이 아직 없습니다. Supabase SQL Editor에서 <b>design.sql</b>을 먼저 실행해 주세요.</div>
+
+          <section class="grp"><h3>빠른 테마 <small>색상만 한 번에 바뀝니다</small></h3>
+            <div class="presets" id="dzPresets"></div></section>
+
+          <section class="grp"><h3>문구</h3>
+            <div class="frow"><label>기관명</label><input class="in" data-k="orgName" maxlength="40"></div>
+            <div class="frow"><label>상단 부제</label><input class="in" data-k="heroSub" maxlength="120" placeholder="(선택) 제목 아래 한 줄"></div>
+            <div class="frow"><label>서약 문구</label><textarea class="in" data-k="pledge" maxlength="400"></textarea></div>
+            <div class="frow"><label>제출 버튼</label><input class="in" data-k="submitLabel" maxlength="30"></div>
+            <div class="frow"><label>완료 제목</label><input class="in" data-k="doneTitle" maxlength="60"></div>
+            <div class="frow"><label>완료 메시지</label><textarea class="in" data-k="doneMsg" maxlength="300"></textarea></div>
+            <div class="frow"><label>하단 문구</label><textarea class="in" data-k="footer" maxlength="200" placeholder="(선택) 비우면 표시 안 함"></textarea></div>
+            <p class="hint-s">동의서 제목·안내문·약관 항목은 <b>약관 버전</b> 탭에서 수정합니다.</p>
+          </section>
+
+          <section class="grp"><h3>색상</h3>
+            <div class="frow"><label>주요색 <small>(버튼·체크)</small></label><div class="crow"><input type="color" data-k="colors.brand"><input class="in hex" data-hex="colors.brand" maxlength="7"></div></div>
+            <div class="frow"><label>상단 배경 1</label><div class="crow"><input type="color" data-k="colors.hero1"><input class="in hex" data-hex="colors.hero1" maxlength="7"></div></div>
+            <div class="frow"><label>상단 배경 2</label><div class="crow"><input type="color" data-k="colors.hero2"><input class="in hex" data-hex="colors.hero2" maxlength="7"></div></div>
+            <div class="frow"><label>상단 글자</label><div class="crow"><input type="color" data-k="colors.heroText"><input class="in hex" data-hex="colors.heroText" maxlength="7"></div></div>
+            <div class="frow"><label>페이지 배경</label><div class="crow"><input type="color" data-k="colors.bg"><input class="in hex" data-hex="colors.bg" maxlength="7"></div></div>
+            <div class="frow"><label>카드 배경</label><div class="crow"><input type="color" data-k="colors.card"><input class="in hex" data-hex="colors.card" maxlength="7"></div></div>
+            <div class="frow"><label>본문 글자</label><div class="crow"><input type="color" data-k="colors.ink"><input class="in hex" data-hex="colors.ink" maxlength="7"></div></div>
+            <div class="warn" id="dzContrast" hidden></div>
+          </section>
+
+          <section class="grp"><h3>글꼴</h3>
+            <div class="frow"><label>제목 글꼴</label><select class="in" data-k="font.heading" id="dzFontH"></select></div>
+            <div class="frow"><label>본문 글꼴</label><select class="in" data-k="font.body" id="dzFontB"></select></div>
+            <div class="frow"><label>본문 크기</label><div class="rng"><input type="range" min="13" max="19" step="1" data-k="font.size"><output data-out="font.size"></output></div></div>
+            <div class="frow"><label>제목 크기</label><div class="rng"><input type="range" min="18" max="36" step="1" data-k="font.titleSize"><output data-out="font.titleSize"></output></div></div>
+          </section>
+
+          <section class="grp"><h3>정렬</h3>
+            <div class="frow"><label>상단 (제목)</label><div class="seg" data-k="align.hero"><button data-val="left">왼쪽</button><button data-val="center">가운데</button><button data-val="right">오른쪽</button></div></div>
+            <div class="frow"><label>안내문·서약</label><div class="seg" data-k="align.intro"><button data-val="left">왼쪽</button><button data-val="center">가운데</button><button data-val="right">오른쪽</button></div></div>
+            <div class="frow"><label>약관 본문</label><div class="seg" data-k="align.terms"><button data-val="left">왼쪽</button><button data-val="center">가운데</button><button data-val="right">오른쪽</button><button data-val="justify">양쪽</button></div></div>
+          </section>
+
+          <section class="grp"><h3>모양</h3>
+            <div class="frow"><label>모서리 둥글기</label><div class="rng"><input type="range" min="0" max="28" step="1" data-k="radius"><output data-out="radius"></output></div></div>
+            <div class="frow"><label>표시</label><div style="display:flex;gap:16px;flex-wrap:wrap">
+              <label class="chkl"><input type="checkbox" data-k="showMark"> 상단 숨 문양</label>
+              <label class="chkl"><input type="checkbox" data-k="showVersion"> 약관 버전 표시</label></div></div>
+          </section>
+        </div>
+
+        <div class="dz-prev">
+          <div class="pv-tools">
+            <div class="seg" id="pvView"><button data-v="form" class="on">동의서 화면</button><button data-v="done">완료 화면</button></div>
+            <div class="seg" id="pvSize"><button data-s="mobile" class="on">모바일</button><button data-s="desktop">PC</button></div>
+          </div>
+          <div class="phone"><iframe id="pv" title="동의서 미리보기"></iframe></div>
+        </div>
+      </div>
     </div>
   </main>
 </section>
@@ -312,7 +426,7 @@ const SAMPLE = {
 
 /* ===== 인증 ===== */
 async function boot(){
-  $('#orgTitle').textContent = `${ORG_NAME} SMBT 동의서`;
+  setOrgTitle();
   const { data:{ session } } = await sb.auth.getSession();
   session ? enter(session) : showLogin();
   sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_OUT') showLogin(); });
@@ -354,6 +468,7 @@ async function loadAll(){
   const cur = $('#fVer').value;
   $('#fVer').innerHTML = '<option value="">전체 버전</option>' + VERSIONS.map(v => `<option ${v.version===cur?'selected':''}>${esc(v.version)}</option>`).join('');
   renderStats(); applyFilter(); renderVersions();
+  loadDesign();
 }
 
 /* ===== 명부 ===== */
@@ -441,7 +556,7 @@ function docHTML(m, sig){
   return `
   <div class="doc">
     ${m.status === 'withdrawn' ? `<div class="d-stamp">동의 철회<small>${fmtDT(m.withdrawn_at)}</small></div>` : ''}
-    <div class="d-org">${esc(ORG_NAME)}</div>
+    <div class="d-org">${esc(THEME.orgName)}</div>
     <h1>${esc(s.title || '동의서')}</h1>
     <div class="d-sub">약관 버전 ${esc(m.terms_version)} · 접수번호 ${shortId(m.id)}</div>
     <table class="d-info">
@@ -697,13 +812,185 @@ $('#copyUrl').addEventListener('click', async () => {
 /* ===== 공통 ===== */
 $$('.tab').forEach(t => t.addEventListener('click', () => {
   $$('.tab').forEach(x => x.classList.toggle('on', x === t));
-  $('#tab-members').hidden = t.dataset.tab !== 'members';
-  $('#tab-terms').hidden   = t.dataset.tab !== 'terms';
+  ['members','terms','design'].forEach(k => $('#tab-' + k).hidden = t.dataset.tab !== k);
+  if (t.dataset.tab === 'design') openDesign();
 }));
 document.addEventListener('click', e => {
   if (e.target.matches('[data-close]') || e.target.classList.contains('mask')) e.target.closest('.mask').hidden = true;
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.mask').forEach(m => m.hidden = true); });
+
+/* ===== 디자인 (참가자 페이지와 같은 규칙) ===== */
+const FONTS = {
+  'Pretendard':       { label:'프리텐다드 (기본 고딕)', css:'"Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif' },
+  'Noto Sans KR':     { label:'본고딕 (Noto Sans)',     css:'"Noto Sans KR",sans-serif' },
+  'Noto Serif KR':    { label:'본명조 (Noto Serif)',    css:'"Noto Serif KR",serif' },
+  'Nanum Myeongjo':   { label:'나눔명조',               css:'"Nanum Myeongjo",serif' },
+  'Nanum Gothic':     { label:'나눔고딕',               css:'"Nanum Gothic",sans-serif' },
+  'Gowun Batang':     { label:'고운바탕',               css:'"Gowun Batang",serif' },
+  'Gowun Dodum':      { label:'고운돋움',               css:'"Gowun Dodum",sans-serif' },
+  'IBM Plex Sans KR': { label:'IBM Plex 고딕',          css:'"IBM Plex Sans KR",sans-serif' },
+  'Song Myung':       { label:'송명 (제목용 붓글씨풍)', css:'"Song Myung",serif' }
+};
+const DEFAULT_THEME = {
+  orgName:'태극숨명상', heroSub:'', showMark:true, showVersion:true,
+  pledge:'본인은 위 내용을 충분히 읽고 이해하였으며, 체크한 항목에 동의하여 아래와 같이 서명합니다.',
+  submitLabel:'동의하고 서명 제출',
+  doneTitle:'제출이 완료되었습니다',
+  doneMsg:'함께해 주셔서 감사합니다.\n이 창은 닫으셔도 됩니다.',
+  footer:'제출된 동의서는 안전하게 보관됩니다.',
+  colors:{ brand:'#2f5d57', hero1:'#24423e', hero2:'#3f7a71', heroText:'#ffffff', bg:'#f4f1ea', card:'#ffffff', ink:'#1d2a2b' },
+  font:{ heading:'Pretendard', body:'Pretendard', size:15, titleSize:23 },
+  align:{ hero:'center', intro:'left', terms:'left' },
+  radius:18
+};
+const PRESETS = [
+  { name:'청자 (기본)', colors:{ brand:'#2f5d57', hero1:'#24423e', hero2:'#3f7a71', heroText:'#ffffff', bg:'#f4f1ea', card:'#ffffff', ink:'#1d2a2b' } },
+  { name:'한지 · 금빛', colors:{ brand:'#8a6a2f', hero1:'#f3ece0', hero2:'#e2d3b6', heroText:'#3b2f1e', bg:'#faf7f1', card:'#ffffff', ink:'#2b2620' } },
+  { name:'먹 · 흑백',   colors:{ brand:'#222222', hero1:'#111111', hero2:'#3a3a3a', heroText:'#ffffff', bg:'#f2f2f0', card:'#ffffff', ink:'#1a1a1a' } },
+  { name:'쪽빛',        colors:{ brand:'#2c4f7c', hero1:'#1d3557', hero2:'#3e6a9e', heroText:'#ffffff', bg:'#eef2f7', card:'#ffffff', ink:'#1b2433' } },
+  { name:'다홍',        colors:{ brand:'#a63d40', hero1:'#7c2a2d', hero2:'#b5524f', heroText:'#ffffff', bg:'#f8f1ee', card:'#ffffff', ink:'#2a1f1f' } },
+  { name:'자수정',      colors:{ brand:'#6b5b95', hero1:'#4b3f72', hero2:'#8a7bb8', heroText:'#ffffff', bg:'#f4f2f8', card:'#ffffff', ink:'#26223a' } }
+];
+function sanitizeTheme(t){
+  const d = structuredClone(DEFAULT_THEME);
+  if (!t || typeof t !== 'object') return d;
+  const str = (v, max) => typeof v === 'string' ? v.slice(0, max) : null;
+  const num = (v, lo, hi) => Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : null;
+  for (const [k, max] of [['orgName',40],['heroSub',120],['pledge',400],['submitLabel',30],['doneTitle',60],['doneMsg',300],['footer',200]]){
+    const v = str(t[k], max); if (v !== null) d[k] = v;
+  }
+  if (typeof t.showMark === 'boolean') d.showMark = t.showMark;
+  if (typeof t.showVersion === 'boolean') d.showVersion = t.showVersion;
+  for (const k in d.colors){ const v = t.colors?.[k]; if (/^#[0-9a-f]{6}$/i.test(v || '')) d.colors[k] = v.toLowerCase(); }
+  if (FONTS[t.font?.heading]) d.font.heading = t.font.heading;
+  if (FONTS[t.font?.body])    d.font.body    = t.font.body;
+  d.font.size      = num(t.font?.size, 13, 19)      ?? d.font.size;
+  d.font.titleSize = num(t.font?.titleSize, 18, 36) ?? d.font.titleSize;
+  if (['left','center','right'].includes(t.align?.hero))           d.align.hero  = t.align.hero;
+  if (['left','center','right'].includes(t.align?.intro))          d.align.intro = t.align.intro;
+  if (['left','center','right','justify'].includes(t.align?.terms)) d.align.terms = t.align.terms;
+  d.radius = num(t.radius, 0, 28) ?? d.radius;
+  return d;
+}
+const lum = hex => { const [r,g,b] = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)/255).map(c => c <= .03928 ? c/12.92 : ((c+.055)/1.055)**2.4); return .2126*r + .7152*g + .0722*b; };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+const getK = (o, k) => k.split('.').reduce((a, p) => a?.[p], o);
+const setK = (o, k, v) => { const ps = k.split('.'), last = ps.pop(); ps.reduce((a, p) => a[p], o)[last] = v; };
+
+let THEME = structuredClone(DEFAULT_THEME), SAVED_JSON = JSON.stringify(THEME);
+let designLoaded = false, pvReady = false, pvView = 'form', pvRaf = 0;
+const isDirty = () => JSON.stringify(THEME) !== SAVED_JSON;
+function setOrgTitle(){ $('#orgTitle').textContent = `${THEME.orgName} SMBT 동의서`; }
+
+async function loadDesign(){
+  const { data, error } = await sb.from('app_settings').select('data').eq('id', 'design').maybeSingle();
+  $('#dzNoTable').hidden = !error;
+  if (error) return;
+  if (designLoaded && isDirty()) return;          // 편집 중인 내용은 덮어쓰지 않음
+  THEME = sanitizeTheme(data?.data); SAVED_JSON = JSON.stringify(THEME); designLoaded = true;
+  setOrgTitle(); fillDesign(); sendPreview();
+}
+
+function buildDesignUI(){
+  $('#dzPresets').innerHTML = PRESETS.map((p, i) => `
+    <button type="button" class="preset" data-p="${i}">
+      <div class="sw" style="background:linear-gradient(160deg,${p.colors.hero1},${p.colors.hero2})">
+        <b style="background:${p.colors.bg}"></b><i style="background:${p.colors.brand}"></i></div>${esc(p.name)}</button>`).join('');
+  const opts = Object.entries(FONTS).map(([k, f]) => `<option value="${esc(k)}" style="font-family:${esc(f.css)}">${esc(f.label)}</option>`).join('');
+  $('#dzFontH').innerHTML = opts; $('#dzFontB').innerHTML = opts;
+}
+
+function fillDesign(){
+  $$('#dzForm [data-k]').forEach(el => {
+    const v = getK(THEME, el.dataset.k);
+    if (el.classList.contains('seg')) el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.val === v));
+    else if (el.type === 'checkbox') el.checked = !!v;
+    else el.value = v;
+  });
+  $$('#dzForm [data-hex]').forEach(el => el.value = getK(THEME, el.dataset.hex));
+  dzRefresh();
+}
+
+function dzRefresh(){
+  $$('#dzForm [data-out]').forEach(o => o.textContent = getK(THEME, o.dataset.out) + 'px');
+  $('#dzState').textContent = isDirty() ? '● 저장되지 않은 변경' : '';
+  const c = THEME.colors, w = [];
+  if (contrast(c.ink, c.card) < 4.5)     w.push('본문 글자와 카드 배경');
+  if (contrast(c.heroText, c.hero1) < 3 || contrast(c.heroText, c.hero2) < 3) w.push('상단 글자와 상단 배경');
+  if (contrast(c.ink, c.bg) < 3)         w.push('본문 글자와 페이지 배경');
+  $('#dzContrast').hidden = !w.length;
+  $('#dzContrast').textContent = w.length ? `${w.join(', ')}의 색 대비가 낮아 글자가 잘 안 보일 수 있습니다.` : '';
+}
+
+function sendPreview(){
+  if (!pvReady) return;
+  cancelAnimationFrame(pvRaf);
+  pvRaf = requestAnimationFrame(() => $('#pv').contentWindow?.postMessage({ type:'smbt-theme', theme:THEME }, location.origin));
+}
+function sendView(){ if (pvReady) $('#pv').contentWindow?.postMessage({ type:'smbt-view', view:pvView }, location.origin); }
+
+function openDesign(){
+  const f = $('#pv');
+  if (!f.getAttribute('src')) f.src = USER_PAGE_URL + '?preview=1';
+}
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin || e.source !== $('#pv').contentWindow) return;
+  if (e.data?.type === 'smbt-ready'){ pvReady = true; sendPreview(); if (pvView !== 'form') setTimeout(sendView, 600); }
+});
+
+$('#dzForm').addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.k){
+    let v = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
+    setK(THEME, el.dataset.k, v);
+    if (el.type === 'color'){ const h = el.parentElement.querySelector('[data-hex]'); if (h) h.value = v; }
+  } else if (el.dataset.hex){
+    let v = el.value.trim(); if (v && v[0] !== '#') v = '#' + v;
+    if (/^#[0-9a-f]{6}$/i.test(v)){ setK(THEME, el.dataset.hex, v.toLowerCase()); el.parentElement.querySelector('input[type=color]').value = v.toLowerCase(); }
+    else return;
+  } else return;
+  if (el.dataset.k === 'orgName') setOrgTitle();
+  dzRefresh(); sendPreview();
+});
+$('#dzForm').addEventListener('change', e => {          // 잘못 입력한 색상 코드는 원래 값으로
+  if (e.target.dataset.hex) e.target.value = getK(THEME, e.target.dataset.hex);
+});
+$('#dzForm').addEventListener('click', e => {
+  const sb_ = e.target.closest('.seg[data-k] button');
+  if (sb_){ setK(THEME, sb_.parentElement.dataset.k, sb_.dataset.val); fillDesign(); sendPreview(); return; }
+  const pr = e.target.closest('.preset');
+  if (pr){ Object.assign(THEME.colors, PRESETS[+pr.dataset.p].colors); fillDesign(); sendPreview(); toast(`${PRESETS[+pr.dataset.p].name} 색상을 적용했습니다.`); }
+});
+$('#pvView').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  pvView = b.dataset.v; $$('#pvView button').forEach(x => x.classList.toggle('on', x === b)); sendView();
+});
+$('#pvSize').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $$('#pvSize button').forEach(x => x.classList.toggle('on', x === b));
+  $('#dz').classList.toggle('wide', b.dataset.s === 'desktop');
+});
+$('#dzReset').addEventListener('click', () => {
+  if (!confirm('모든 디자인 설정을 기본값으로 되돌릴까요?\n(저장을 눌러야 참가자 화면에 반영됩니다)')) return;
+  THEME = structuredClone(DEFAULT_THEME); setOrgTitle(); fillDesign(); sendPreview();
+});
+$('#dzSave').addEventListener('click', async () => {
+  const btn = $('#dzSave'); btn.disabled = true;
+  const clean = sanitizeTheme(THEME);
+  const { error } = await sb.from('app_settings').upsert({ id:'design', data:clean, updated_at:new Date().toISOString() });
+  btn.disabled = false;
+  if (error){
+    if (/app_settings|does not exist|schema cache/i.test(error.message)){ $('#dzNoTable').hidden = false; return toast('design.sql을 먼저 실행해 주세요.'); }
+    return toast('저장 실패: ' + error.message);
+  }
+  THEME = clean; SAVED_JSON = JSON.stringify(clean); designLoaded = true;
+  setOrgTitle(); fillDesign(); sendPreview();
+  toast('저장했습니다. 참가자 화면에 바로 적용됩니다.');
+});
+window.addEventListener('beforeunload', e => { if (designLoaded && isDirty()){ e.preventDefault(); e.returnValue = ''; } });
+
+buildDesignUI(); fillDesign();
 
 boot();
 </script>
