@@ -42,6 +42,20 @@ input.in:focus,select.in:focus,textarea.in:focus{border-color:var(--brand-l);box
 .login-card .btn{width:100%;justify-content:center;height:46px;font-size:15px}
 #loginErr{color:var(--err);font-size:12.5px;min-height:18px;margin-top:8px}
 
+/* password field + eye toggle */
+.pw{position:relative;margin-bottom:10px}
+.pw .in{width:100%;padding-right:46px!important;margin:0!important}
+.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:36px;border:0;background:none;
+  cursor:pointer;color:var(--sub);display:grid;place-items:center;border-radius:8px;padding:0}
+.pw-eye:hover{color:var(--ink);background:#f2f4f3}
+.pw-eye svg{width:20px;height:20px}
+.pwbox{background:#fff;border-radius:18px;width:min(420px,94vw);box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.pwbody{padding:18px}
+.pwbody label{display:block;font-size:12.5px;color:var(--sub);font-weight:600;margin:0 0 6px}
+.pwbody .pw .in{height:44px}
+.pwbody .tip{font-size:12px;color:var(--sub);margin:2px 0 0}
+#pwErr{color:var(--err);font-size:12.5px;min-height:18px;margin-top:8px}
+
 /* layout */
 .top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
 .top-in{max-width:1280px;margin:0 auto;padding:0 20px;height:58px;display:flex;align-items:center;gap:16px}
@@ -204,7 +218,7 @@ tbody tr:hover{background:#f7faf9}
     <h1>관리자 로그인</h1>
     <p>태극숨명상 SMBT 동의서 · 회원 명부</p>
     <input class="in" id="lgEmail" type="email" placeholder="이메일" autocomplete="username" required>
-    <input class="in" id="lgPw" type="password" placeholder="비밀번호" autocomplete="current-password" required>
+    <div class="pw"><input class="in" id="lgPw" type="password" placeholder="비밀번호" autocomplete="current-password" required><button type="button" class="pw-eye" aria-label="비밀번호 보기"></button></div>
     <button class="btn pri" type="submit">로그인</button>
     <div id="loginErr"></div>
   </form>
@@ -220,7 +234,7 @@ tbody tr:hover{background:#f7faf9}
       <button class="tab" data-tab="design">디자인</button>
     </nav>
     <div class="who"><button class="btn sm" id="shareBtn">참가자 링크 · QR</button>
-      <span class="em" id="whoEmail"></span><button class="btn sm" id="logout">로그아웃</button></div>
+      <span class="em" id="whoEmail"></span><button class="btn sm" id="pwBtn">비밀번호 변경</button><button class="btn sm" id="logout">로그아웃</button></div>
   </div></header>
 
   <main>
@@ -381,6 +395,27 @@ tbody tr:hover{background:#f7faf9}
   </div>
 </div>
 
+<!-- ===== 비밀번호 변경 ===== -->
+<div class="mask" id="mPw" hidden style="align-items:center;justify-content:center">
+  <form class="pwbox" id="pwForm" autocomplete="off">
+    <div class="dhead"><h3>비밀번호 변경</h3><button type="button" class="x" data-close>&times;</button></div>
+    <div class="pwbody">
+      <label for="pwCur">현재 비밀번호</label>
+      <div class="pw"><input class="in" id="pwCur" type="password" autocomplete="current-password"><button type="button" class="pw-eye" aria-label="비밀번호 보기"></button></div>
+      <label for="pwNew">새 비밀번호</label>
+      <div class="pw"><input class="in" id="pwNew" type="password" autocomplete="new-password"><button type="button" class="pw-eye" aria-label="비밀번호 보기"></button></div>
+      <label for="pwNew2">새 비밀번호 확인</label>
+      <div class="pw"><input class="in" id="pwNew2" type="password" autocomplete="new-password"><button type="button" class="pw-eye" aria-label="비밀번호 보기"></button></div>
+      <p class="tip">8자 이상, 영문·숫자를 섞어 주세요.</p>
+      <div id="pwErr"></div>
+    </div>
+    <div class="dfoot" style="justify-content:flex-end">
+      <button type="button" class="btn" data-close>취소</button>
+      <button type="submit" class="btn pri" id="pwSave">변경</button>
+    </div>
+  </form>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -444,6 +479,57 @@ $('#loginForm').addEventListener('submit', async e => {
   enter(data.session);
 });
 $('#logout').addEventListener('click', () => sb.auth.signOut());
+
+/* ===== 비밀번호 보기(눈) 토글 ===== */
+const EYE     = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+$$('.pw-eye').forEach(b => b.innerHTML = EYE);
+function resetEye(input){ input.type = 'password'; const b = input.parentElement.querySelector('.pw-eye'); b.innerHTML = EYE; b.setAttribute('aria-label','비밀번호 보기'); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('.pw-eye'); if (!b) return;
+  const input = b.parentElement.querySelector('input'), show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  b.innerHTML = show ? EYE_OFF : EYE;
+  b.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+  input.focus({ preventScroll:true });
+});
+
+/* ===== 비밀번호 변경 ===== */
+$('#pwBtn').addEventListener('click', () => {
+  ['pwCur','pwNew','pwNew2'].forEach(id => { $('#'+id).value = ''; resetEye($('#'+id)); });
+  $('#pwErr').textContent = ''; $('#mPw').hidden = false;
+  setTimeout(() => $('#pwCur').focus(), 50);
+});
+$('#pwForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const cur = $('#pwCur').value, nw = $('#pwNew').value, nw2 = $('#pwNew2').value, err = $('#pwErr');
+  err.textContent = '';
+  if (!cur) return err.textContent = '현재 비밀번호를 입력하세요.';
+  if (nw.length < 8) return err.textContent = '새 비밀번호는 8자 이상이어야 합니다.';
+  if (!/[A-Za-z]/.test(nw) || !/\d/.test(nw)) return err.textContent = '새 비밀번호에 영문과 숫자를 함께 넣어 주세요.';
+  if (nw !== nw2) return err.textContent = '새 비밀번호 확인이 일치하지 않습니다.';
+  if (nw === cur) return err.textContent = '현재 비밀번호와 다른 비밀번호를 입력하세요.';
+
+  const btn = $('#pwSave'); btn.disabled = true; btn.textContent = '변경 중…';
+  try{
+    const { data:{ session } } = await sb.auth.getSession();
+    const email = session?.user?.email;
+    if (!email) throw new Error('로그인이 만료되었습니다. 다시 로그인해 주세요.');
+    const check = await sb.auth.signInWithPassword({ email, password:cur });     // 현재 비밀번호 확인
+    if (check.error) throw new Error('현재 비밀번호가 올바르지 않습니다.');
+    const { error } = await sb.auth.updateUser({ password:nw });
+    if (error){
+      const m = error.message || '';
+      if (/same/i.test(m))           throw new Error('이전과 같은 비밀번호는 사용할 수 없습니다.');
+      if (/weak|short|least/i.test(m)) throw new Error('비밀번호가 너무 쉽습니다. 더 길고 복잡하게 정해 주세요.');
+      if (/reauth/i.test(m))         throw new Error('보안을 위해 로그아웃 후 다시 로그인한 뒤 변경해 주세요.');
+      throw new Error('변경 실패: ' + m);
+    }
+    $('#mPw').hidden = true;
+    toast('비밀번호를 변경했습니다. 다음 로그인부터 새 비밀번호를 사용하세요.');
+  }catch(ex){ err.textContent = ex.message; }
+  btn.disabled = false; btn.textContent = '변경';
+});
 
 /* ===== 데이터 ===== */
 async function fetchMembers(){
