@@ -214,13 +214,14 @@ tbody tr:hover{background:#f7faf9}
 
 <!-- ===== 로그인 ===== -->
 <section id="login" hidden>
-  <form class="login-card" id="loginForm">
+  <form class="login-card" id="loginForm" novalidate>
     <h1>관리자 로그인</h1>
     <p>태극숨명상 SMBT 동의서 · 회원 명부</p>
     <input class="in" id="lgEmail" type="email" placeholder="이메일" autocomplete="username" required>
     <div class="pw"><input class="in" id="lgPw" type="password" placeholder="비밀번호" autocomplete="current-password" required><button type="button" class="pw-eye" aria-label="비밀번호 보기"></button></div>
     <button class="btn pri" type="submit">로그인</button>
     <div id="loginErr"></div>
+    <div style="text-align:right;font-size:11px;color:#aab3b1;margin-top:6px" id="buildTag"></div>
   </form>
 </section>
 
@@ -426,7 +427,15 @@ const ORG_NAME          = '태극숨명상';
 // 참가자 페이지 주소 (기본: 관리자 페이지의 상위 폴더 → /admin/ 의 부모)
 const USER_PAGE_URL     = new URL('../', location.href).href;
 
-const sb  = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const BUILD = '2026.12.20-c';
+// 탭 간 인증 잠금(lock) 때문에 로그인이 멈추는 문제를 피하기 위해 잠금을 쓰지 않음
+const sb  = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession:true, autoRefreshToken:true, lock: async (_name, _timeout, fn) => await fn() }
+});
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+function clearAuthStorage(){
+  try{ Object.keys(localStorage).filter(k => k.startsWith('sb-') || k.includes('supabase.auth')).forEach(k => localStorage.removeItem(k)); }catch{}
+}
 const $   = s => document.querySelector(s);
 const $$  = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -462,7 +471,19 @@ const SAMPLE = {
 /* ===== 인증 ===== */
 async function boot(){
   setOrgTitle();
-  const { data:{ session } } = await sb.auth.getSession();
+  $('#buildTag').textContent = 'ver ' + BUILD;
+  let session = null;
+  try{
+    const { data, error } = await withTimeout(sb.auth.getSession(), 8000);
+    if (error) throw error;
+    session = data?.session || null;
+    if (session){                                   // 저장된 세션이 실제로 유효한지 확인
+      const u = await withTimeout(sb.auth.getUser(), 8000);
+      if (u.error || !u.data?.user) throw u.error || new Error('invalid session');
+    }
+  }catch{
+    clearAuthStorage(); session = null;            // 깨진 옛 로그인 기록 정리
+  }
   session ? enter(session) : showLogin();
   sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_OUT') showLogin(); });
 }
@@ -475,9 +496,25 @@ async function enter(session){
 $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const err = $('#loginErr'), btn = $('#loginForm button[type=submit]');
-  err.textContent = ''; btn.disabled = true; btn.textContent = '로그인 중…';
+  const email = $('#lgEmail').value.trim(), password = $('#lgPw').value;
+  err.style.color = '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err.textContent = '이메일을 정확히 입력해 주세요.';
+  if (!password) return err.textContent = '비밀번호를 입력해 주세요.';
+  err.style.color = 'var(--sub)'; err.textContent = '확인 중…';
+  btn.disabled = true; btn.textContent = '로그인 중…';
   try{
-    const { data, error } = await sb.auth.signInWithPassword({ email:$('#lgEmail').value.trim(), password:$('#lgPw').value });
+    let res;
+    try{ res = await withTimeout(sb.auth.signInWithPassword({ email, password }), 15000); }
+    catch(ex){
+      if (ex?.message === 'timeout'){
+        clearAuthStorage();
+        err.style.color = ''; err.textContent = '서버 응답이 없어 저장된 로그인 기록을 초기화했습니다. 페이지를 새로고침한 뒤 다시 로그인해 주세요.';
+        return;
+      }
+      throw ex;
+    }
+    const { data, error } = res;
+    err.style.color = ''; err.textContent = '';
     if (error){
       const m = error.message || '';
       if (/invalid login/i.test(m))        err.textContent = '이메일 또는 비밀번호가 틀립니다.';
